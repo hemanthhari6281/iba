@@ -1,0 +1,14 @@
+package in.cts.genc.iba.enums;
+
+public enum NotificationType {
+    LOGIN_ALERT,
+    TRANSACTION_ALERT,
+    SECURITY_ALERT,
+    ACCOUNT_UPDATE,
+    PROMOTIONAL,
+    SYSTEM_MAINTENANCE,
+    PASSWORD_CHANGE,
+    BENEFICIARY_ADDED,
+    KYC_UPDATE,
+    PAYMENT_REMINDER
+}

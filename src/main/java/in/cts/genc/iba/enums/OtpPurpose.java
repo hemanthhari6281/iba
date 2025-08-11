@@ -1,0 +1,5 @@
+package in.cts.genc.iba.enums;
+
+public enum OtpPurpose {
+    LOGIN, REGISTER, RESET, ADD_BENEFICIARY, UPDATE_BENEFICIARY, INTER_BANK_TRANSACTION, INTRA_BANK_TRANSACTION
+}

@@ -1,0 +1,620 @@
+{
+  "info": {
+    "name": "IBA Banking API Complete Testing",
+    "description": "Complete test suite for Internet Banking Application with JWT authentication",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "1.1 Generate Login OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"akshith268@gmail.com\",\n  \"purpose\": \"LOGIN\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/otp/send",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "otp", "send"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set(\"otpId\", response.otpId);",
+                  "    console.log(\"OTP ID saved:\", response.otpId);",
+                  "    pm.test(\"OTP generated successfully\", function () {",
+                  "        pm.expect(response.otpId).to.not.be.undefined;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.2 Login with OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"akshith268@gmail.com\",\n  \"password\": \"akshith123\",\n  \"otp\": \"REPLACE_WITH_ACTUAL_OTP\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set(\"authToken\", response.token);",
+                  "    pm.environment.set(\"customerId\", response.user.id);",
+                  "    console.log(\"JWT Token saved:\", response.token);",
+                  "    console.log(\"Customer ID saved:\", response.user.id);",
+                  "    pm.test(\"Login successful\", function () {",
+                  "        pm.expect(response.token).to.not.be.undefined;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.3 Get User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "profile"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Profile retrieved successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.email).to.eql(\"akshith268@gmail.com\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Account Management",
+      "item": [
+        {
+          "name": "2.1 Get All Accounts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const accounts = pm.response.json();",
+                  "    if (accounts.length > 0) {",
+                  "        pm.environment.set(\"accountId\", accounts[0].id);",
+                  "        pm.environment.set(\"accountNumber\", accounts[0].accountNumber);",
+                  "        console.log(\"Account ID saved:\", accounts[0].id);",
+                  "        pm.test(\"Accounts found\", function () {",
+                  "            pm.expect(accounts.length).to.be.greaterThan(0);",
+                  "        });",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.2 Get Account by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{accountId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts", "{{accountId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Account details retrieved\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const account = pm.response.json();",
+                  "    pm.expect(account.id).to.not.be.undefined;",
+                  "    pm.expect(account.balance).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Beneficiary Management",
+      "item": [
+        {
+          "name": "3.1 Get All Beneficiaries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiaries",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiaries"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const beneficiaries = pm.response.json();",
+                  "    if (beneficiaries.length > 0) {",
+                  "        pm.environment.set(\"beneficiaryId\", beneficiaries[0].id);",
+                  "        console.log(\"Beneficiary ID saved:\", beneficiaries[0].id);",
+                  "        pm.test(\"Beneficiaries found\", function () {",
+                  "            pm.expect(beneficiaries.length).to.be.greaterThan(0);",
+                  "        });",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.2 Add New Beneficiary",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Beneficiary\",\n  \"accountNumber\": \"1111222233\",\n  \"bankName\": \"CTS Bank\",\n  \"ifscCode\": \"CTSB0001111\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiaries",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiaries"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Beneficiary added successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const beneficiary = pm.response.json();",
+                  "    pm.expect(beneficiary.name).to.eql(\"Test Beneficiary\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Intra-Bank Transactions",
+      "item": [
+        {
+          "name": "4.1 Generate Transaction OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"akshith268@gmail.com\",\n  \"purpose\": \"TRANSACTION\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/otp/send",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "otp", "send"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set(\"transactionOtpId\", response.otpId);",
+                  "    console.log(\"Transaction OTP ID saved:\", response.otpId);",
+                  "    pm.test(\"Transaction OTP generated\", function () {",
+                  "        pm.expect(response.otpId).to.not.be.undefined;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.2 Perform Intra-Bank Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"beneficiaryId\": \"{{beneficiaryId}}\",\n  \"amount\": 1000.0,\n  \"validateOtpRequest\": {\n    \"otpId\": \"{{transactionOtpId}}\",\n    \"otpCode\": \"REPLACE_WITH_ACTUAL_OTP\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/intra-bank",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transactions", "intra-bank"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const transaction = pm.response.json();",
+                  "    pm.environment.set(\"intraTransactionId\", transaction.id);",
+                  "    console.log(\"Intra-Bank Transaction ID saved:\", transaction.id);",
+                  "    pm.test(\"Intra-bank transfer successful\", function () {",
+                  "        pm.expect(transaction.status).to.eql(\"SUCCESS\");",
+                  "        pm.expect(transaction.amount).to.eql(1000.0);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.3 Get Intra-Bank Transaction History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/intra-bank/user/{{customerId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transactions", "intra-bank", "user", "{{customerId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Transaction history retrieved\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const transactions = pm.response.json();",
+                  "    pm.expect(transactions).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Inter-Bank Transactions",
+      "item": [
+        {
+          "name": "5.1 Generate Inter-Bank Transaction OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"akshith268@gmail.com\",\n  \"purpose\": \"TRANSACTION\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/otp/send",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "otp", "send"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set(\"interBankOtpId\", response.otpId);",
+                  "    console.log(\"Inter-Bank OTP ID saved:\", response.otpId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.2 Initiate Inter-Bank Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"beneficiaryId\": \"{{beneficiaryId}}\",\n  \"amount\": 2000.0,\n  \"type\": \"RTGS\",\n  \"validateOtpRequest\": {\n    \"otpId\": \"{{interBankOtpId}}\",\n    \"otpCode\": \"REPLACE_WITH_ACTUAL_OTP\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/inter-bank",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transactions", "inter-bank"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const transaction = pm.response.json();",
+                  "    pm.environment.set(\"interTransactionId\", transaction.id);",
+                  "    console.log(\"Inter-Bank Transaction ID saved:\", transaction.id);",
+                  "    pm.test(\"Inter-bank transfer initiated\", function () {",
+                  "        pm.expect(transaction.status).to.eql(\"PENDING\");",
+                  "        pm.expect(transaction.amount).to.eql(2000.0);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.3 Complete Inter-Bank Transaction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/inter-bank/{{interTransactionId}}/complete",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transactions", "inter-bank", "{{interTransactionId}}", "complete"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Inter-bank transaction completed\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const transaction = pm.response.json();",
+                  "    pm.expect(transaction.status).to.eql(\"SUCCESS\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.4 Get All Inter-Bank Transactions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/inter-bank",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transactions", "inter-bank"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Inter-bank transactions retrieved\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const transactions = pm.response.json();",
+                  "    pm.expect(transactions).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Error Testing",
+      "item": [
+        {
+          "name": "6.1 Test Invalid OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"akshith268@gmail.com\",\n  \"password\": \"akshith123\",\n  \"otp\": \"000000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Invalid OTP rejected\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6.2 Test Unauthorized Access",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid_token"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Unauthorized access rejected\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

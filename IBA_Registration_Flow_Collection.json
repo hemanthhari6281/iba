@@ -1,0 +1,263 @@
+{
+  "info": {
+    "name": "IBA Banking API - Registration Flow",
+    "description": "Complete registration and authentication flow for Internet Banking Application",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Authentication Flow",
+      "item": [
+        {
+          "name": "1.1 Send OTP for Registration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{test_email}}\",\n    \"purpose\": \"REGISTER\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/otp/send",
+              "host": ["{{base_url}}"],
+              "path": ["api", "otp", "send"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"OTP sent successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.otpId).to.not.be.undefined;",
+                  "    ",
+                  "    if (jsonData.otpId) {",
+                  "        pm.environment.set(\"otp_id\", jsonData.otpId);",
+                  "        console.log(\"OTP ID set: \" + jsonData.otpId);",
+                  "        console.log(\"📧 CHECK YOUR EMAIL FOR OTP CODE!\");",
+                  "        console.log(\"📝 SET otp_code VARIABLE MANUALLY\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.2 Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"{{test_username}}\",\n    \"password\": \"{{test_password}}\",\n    \"email\": \"{{test_email}}\",\n    \"mobile\": \"{{test_mobile}}\",\n    \"validateOtpRequest\": {\n        \"otpId\": \"{{otp_id}}\",\n        \"otpCode\": \"{{otp_code}}\"\n    }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Registration successful\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.isSuccess).to.eql(true);",
+                  "    ",
+                  "    if (jsonData.userId) {",
+                  "        pm.environment.set(\"user_id\", jsonData.userId);",
+                  "        console.log(\"User ID set: \" + jsonData.userId);",
+                  "    }",
+                  "    console.log(\"✅ REGISTRATION COMPLETED!\");",
+                  "    console.log(\"🔄 NOW PROCEED TO LOGIN FLOW\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.3 Send OTP for Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{test_email}}\",\n    \"purpose\": \"LOGIN\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/otp/send",
+              "host": ["{{base_url}}"],
+              "path": ["api", "otp", "send"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Login OTP sent successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.otpId).to.not.be.undefined;",
+                  "    ",
+                  "    if (jsonData.otpId) {",
+                  "        pm.environment.set(\"otp_id\", jsonData.otpId);",
+                  "        console.log(\"Login OTP ID set: \" + jsonData.otpId);",
+                  "        console.log(\"📧 CHECK YOUR EMAIL FOR NEW OTP CODE!\");",
+                  "        console.log(\"📝 UPDATE otp_code VARIABLE WITH NEW CODE\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.4 Login User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"{{test_username}}\",\n    \"password\": \"{{test_password}}\",\n    \"validateOtpRequest\": {\n        \"otpId\": \"{{otp_id}}\",\n        \"otpCode\": \"{{otp_code}}\"\n    }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Login successful\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.isSuccess).to.eql(true);",
+                  "    ",
+                  "    if (jsonData.token) {",
+                  "        pm.environment.set(\"auth_token\", jsonData.token);",
+                  "        console.log(\"🔐 Auth token set successfully\");",
+                  "        console.log(\"✅ READY TO TEST AUTHENTICATED APIS!\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Account Management",
+      "item": [
+        {
+          "name": "2.1 Get User Accounts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/user/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "user", "{{user_id}}"]
+            }
+          }
+        },
+        {
+          "name": "2.2 Get Account Balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/{{account_number}}/balance",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "{{account_number}}", "balance"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Beneficiary Management",
+      "item": [
+        {
+          "name": "3.1 Get User Beneficiaries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/beneficiaries/user/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "beneficiaries", "user", "{{user_id}}"]
+            }
+          }
+        },
+        {
+          "name": "3.2 Add Beneficiary",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Test Beneficiary\",\n    \"accountNumber\": \"1234567890\",\n    \"bankName\": \"Test Bank\",\n    \"ifscCode\": \"TEST0001\",\n    \"customerId\": \"{{user_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/beneficiaries",
+              "host": ["{{base_url}}"],
+              "path": ["api", "beneficiaries"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
